@@ -248,7 +248,7 @@
     </div>
   </div>
 </div>
-<footer>기계제도 Ⅴ. 산업 설비 제도하기 — 1. 용접 이음 제도하기 (KS B 0052)<br>제작: hong · 기계 계열 특성화고 수업 보조 도구</footer>
+<footer>기계제도 Ⅴ. 산업 설비 제도하기 — 1. 용접 이음 제도하기 (KS B ISO 2553 · 옛 KS B 0052)<br>제작: hong · 기계 계열 특성화고 수업 보조 도구</footer>
 
 <script src="https://hongyul67-cpu.github.io/links/collector.js" data-tool="용접기호 마스터"></script>
 <script src="https://hongyul67-cpu.github.io/links/rank.js" data-tool="제도 마스터" data-pace="class"></script>
@@ -366,7 +366,7 @@ function line(g,x1,y1,x2,y2,c,w,d){ g.save(); g.strokeStyle=c||INK; g.lineWidth=
 function arrowHead(g,x,y,ang,c){ g.save(); g.fillStyle=c||INK; g.translate(x,y); g.rotate(ang);
   g.beginPath(); g.moveTo(0,0); g.lineTo(-11,-4); g.lineTo(-11,4); g.closePath(); g.fill(); g.restore(); }
 
-/* ================= 기본 기호 (KS B 0052) =================
+/* ================= 기본 기호 (KS B ISO 2553 · 2023-11 폐지된 KS B 0052 를 대체) =================
    각 기호는 (cx, baseY) 를 기준선 위 위치로 받아 크기 s 로 그린다.
    up=true 면 기준선 위쪽(화살표 쪽), false 면 아래쪽(반대쪽)에 그린다. */
 const SYMS={
@@ -819,8 +819,8 @@ function qDim(){
 function qConcept(){
   const Q=[
     {p:"용접기호에 관한 한국 산업 표준의 번호는?",
-     o:["KS B 0052","KS A 0005","KS D 3503","KS B 0001"],a:0,
-     e:"<b>KS B 0052</b>에 용접부의 기호 및 표시 방법이 규정되어 있습니다."},
+     o:["KS B ISO 2553","KS A 0005","KS D 3503","KS B 0001"],a:0,
+     e:"<b>KS B ISO 2553</b>(용접, 브레이징 및 솔더링 접합부 — 도면에서 기호 표시)에 규정되어 있습니다. 예전 번호 KS B 0052 는 2023년에 폐지되고 이 규격으로 바뀌었습니다. 교과서·옛 기출에 KS B 0052 로 나오면 같은 내용입니다."},
     {p:"용접기호에서 <b>화살표의 기울기</b>에 대한 설명으로 옳은 것은?",
      o:["특별한 의미가 없으며 기준선 한쪽 끝에 일정한 각도로 붙인다","45°로 고정한다","기울기가 용접 자세를 뜻한다","항상 수직으로 그린다"],a:0,
      e:"화살표의 <b>위치·기울기 자체에는 특별한 의미가 없습니다.</b> 중요한 것은 화살표가 <b>어느 면</b>을 가리키느냐입니다."},
@@ -1116,5 +1116,6 @@ renderLearn();
 <!-- 공용 기록 초기화 (교실 공용 PC용) -->
 <script src="https://hongyul67-cpu.github.io/links/reset.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/backbar.js"></script>
+<script src="https://hongyul67-cpu.github.io/links/chalk.js"></script>
 </body>
 </html>
