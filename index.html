@@ -259,7 +259,7 @@
     </div>
   </div>
 </div>
-<footer>기계제도 Ⅴ. 산업 설비 제도하기 — 1. 용접 이음 제도하기 (KS B ISO 2553 · 옛 KS B 0052)<br>제작: hong · 기계 계열 특성화고 수업 보조 도구</footer>
+<footer>기계제도(2022 개정) Ⅴ. 산업 설비 제도하기 — 1. 용접 이음 제도하기 (KS B ISO 2553 · 옛 KS B 0052 — 교과서 본문은 아직 옛 표기)<br>제작: hong · 기계 계열 특성화고 수업 보조 도구</footer>
 
 <script src="https://hongyul67-cpu.github.io/links/collector.js" data-tool="용접기호 마스터"></script>
 <script src="https://hongyul67-cpu.github.io/links/rank.js" data-tool="제도 마스터" data-pace="class"></script>
@@ -450,7 +450,7 @@ function drawCallout(g,w,h,opt){
   arrowHead(g,ax,ay,Math.atan2(ay-by,ax-bx),c("arrow"));
   // 기준선(실선)
   line(g,bx,by,ex,by,c("base"),lw("base"));
-  // 동일선(파선) — 실선 아래쪽
+  // 식별선(동일선 · 파선) — 실선 아래쪽
   const dy=by+s*1.55;
   line(g,bx,dy,ex,dy,c("dash"),lw("dash"),[7,5]);
 
@@ -462,7 +462,7 @@ function drawCallout(g,w,h,opt){
   if(opt.sup){ if(opt.side==="arrow"||opt.side==="both") SUP[opt.sup].draw(g,cx,by,s,true);
                if(opt.side==="other"||opt.side==="both") SUP[opt.sup].draw(g,cx,dy,s,false); }
 
-  // 일주 용접(원) · 현장 용접(깃발) — 화살표와 기준선이 만나는 점
+  // 온둘레(일주) 용접(원) · 현장 용접(깃발) — 화살표와 기준선이 만나는 점
   if(opt.allAround){ g.save(); g.strokeStyle=c("around"); g.lineWidth=lw("around");
     g.beginPath(); g.arc(bx,by,7,0,2*Math.PI); g.stroke(); g.restore(); }
   if(opt.field){ g.save(); g.strokeStyle=c("field"); g.fillStyle=c("field"); g.lineWidth=lw("field");
@@ -523,8 +523,8 @@ function drawJoint(g,x,y,w,h,kind,side,label){
 const PARTS=[
   {k:"arrow", n:"① 화살표(지시선)", t:"용접할 <b>그 자리</b>를 콕 집어 가리킵니다. 기울기는 자유이고, 기준선 한쪽 끝에 붙습니다."},
   {k:"base",  n:"② 기준선 — 실선", t:"모든 기호가 올라앉는 선. <b>여기 붙은 기호 = 화살표 쪽을 용접</b>한다는 뜻입니다. 도면의 이음부와 나란히 긋습니다."},
-  {k:"dash",  n:"③ 동일선 — 파선", t:"실선과 짝을 이루는 <b>점선</b>. <b>여기 붙은 기호 = 화살표 반대쪽</b>을 용접합니다. 실선 위쪽에 그려도 됩니다."},
-  {k:"around",n:"④ 일주 용접(○)", t:"화살표와 기준선이 만나는 곳에 <b>동그라미</b>. 부재의 <b>온 둘레</b>를 빙 둘러 용접하라는 뜻입니다."},
+  {k:"dash",  n:"③ 식별선 — 파선", t:"실선과 짝을 이루는 <b>점선</b>(2015 교과서 이름은 동일선). <b>여기 붙은 기호 = 화살표 반대쪽</b>을 용접합니다. 실선 위쪽에 그려도 됩니다."},
+  {k:"around",n:"④ 온둘레 용접(○)", t:"화살표와 기준선이 만나는 곳에 <b>동그라미</b>. 부재의 <b>온 둘레</b>를 빙 둘러 용접하라는 뜻입니다."},
   {k:"field", n:"⑤ 현장 용접(깃발)", t:"같은 자리에 <b>깃발</b>. 공장이 아니라 <b>설치 현장</b>에서 용접하라는 뜻입니다."},
   {k:"tail",  n:"⑥ 꼬리", t:"용접 방법·자세·재료 같은 <b>특별 지시</b>를 적는 자리입니다. 적을 게 없으면 생략합니다."}
 ];
@@ -534,7 +534,7 @@ const LEARN=[
    body:"기호를 배우기 전에, <b>무엇을 잇는지</b>부터 봅니다.<br><br>판을 맞대는 방법이 <span class='hl'>용접 이음의 종류</span>이고, 용접하는 사람이 어느 쪽에서 작업하는지가 <span class='hl'>용접 자세</span>입니다.<br><br>이음의 종류는 하중의 크기·판 두께·구조물의 모양을 보고 고릅니다. 자세는 <b>아래 보기</b>가 가장 쉽고 품질도 좋아, 될 수 있으면 아래 보기가 되도록 놓고 용접합니다.",
    widget:"wJoint"},
   {title:"② 용접기호는 어떻게 생겼나 — 설명선",
-   body:"용접기호는 <b>그림 한 덩어리</b>입니다. 부품을 하나씩 눌러 보면 금방 익숙해집니다.<br><br>구성은 <span class='hl'>화살표 + 기준선(실선) + 동일선(파선) + 용접기호 + 꼬리</span>. 여기에 필요하면 일주 용접(○)과 현장 용접(깃발)이 붙습니다.<br><br>아래 버튼을 눌러 <b>빨갛게 표시되는 부분</b>이 무엇인지 확인해 보세요.",
+   body:"용접기호는 <b>그림 한 덩어리</b>입니다. 부품을 하나씩 눌러 보면 금방 익숙해집니다.<br><br>구성은 <span class='hl'>화살표 + 기준선(실선) + 식별선(파선) + 용접기호 + 꼬리</span>. 여기에 필요하면 온둘레(일주) 용접(○)과 현장 용접(깃발)이 붙습니다.<br><br>아래 버튼을 눌러 <b>빨갛게 표시되는 부분</b>이 무엇인지 확인해 보세요.",
    widget:"wCallout"},
   {title:"③ 이 단원의 전부 — 실선이냐 파선이냐",
    body:"용접기호에서 <b>딱 하나만 외운다면 이것</b>입니다.<br><br><span class='hl'>기호가 실선(기준선)에 붙으면 → 화살표가 가리키는 쪽을 용접</span><br><span class='hl'>기호가 파선(동일선)에 붙으면 → 화살표 반대쪽을 용접</span><br><br>양쪽 다 용접하면 실선·파선에 <b>대칭으로 둘 다</b> 그립니다.<br><br>아래 버튼을 바꿔 가며, 오른쪽 <b>실제 이음 단면</b>에서 주황색 용접부가 어디로 옮겨 가는지 보세요.",
@@ -550,7 +550,7 @@ let page=0, seen=new Set();
 const LKEY="learned_weld_symbol";
 try{ if(localStorage.getItem(LKEY)==="1") el("dLearn").classList.remove("hidden"); }catch(e){}
 
-/* 용접 이음의 종류와 자세 — 기계제도 Ⅴ-1 학습 목표 첫 항목 */
+/* 용접 이음의 종류와 자세 — 기계제도 Ⅴ-1 첫 항목. 2022 교과서(그림 Ⅴ-1)는 기본 5종만 — 십자형 이음 · 용접 자세는 2022판에 없음(표시만) */
 const PLATE='#1c3247';
 function jsvg(inner){ return '<svg viewBox="0 0 120 74" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>'; }
 function pl(x,y,w,h){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#c9d4e2" stroke="'+PLATE+'" stroke-width="2"/>'; }
@@ -566,7 +566,7 @@ const JOINTS=[
    g:pl(8,28,66,10)+pl(46,38,66,10)+bead(74,33,5)+bead(46,43,5)},
   {n:"T 이음",       d:"판을 수직으로 세워 T자로 잇는다",
    g:pl(54,10,12,40)+pl(14,50,92,10)+bead(50,48,6)+bead(70,48,6)},
-  {n:"십자형 이음",  d:"한 판 양쪽에 판을 세워 十자로 잇는다",
+  {n:"십자형 이음",  d:"한 판 양쪽에 판을 세워 十자로 잇는다 <small>(2022 교과서에는 없음)</small>",
    g:pl(54,6,12,62)+pl(10,32,44,10)+pl(66,32,44,10)+bead(50,30,5)+bead(70,30,5)}
 ];
 const POSES=[
@@ -585,7 +585,7 @@ function renderJoint(){
   const cell=o=>'<div class="jointcell">'+jsvg(o.g)+'<div class="jn">'+o.n+'</div><div class="jd">'+o.d+'</div></div>';
   el("jointGrid").innerHTML =
     '<div class="jointhead">용접 이음의 종류 — 판을 어떻게 맞대는가</div>'+JOINTS.map(cell).join("")+
-    '<div class="jointhead">용접 자세 — 어느 쪽에서 용접하는가</div>'+POSES.map(cell).join("");
+    '<div class="jointhead">용접 자세 — 어느 쪽에서 용접하는가 <small>(2022 교과서에는 없음)</small></div>'+POSES.map(cell).join("");
   el("jointExplain").innerHTML =
     "주황색이 <b>용접부(비드)</b>입니다. 이음의 종류는 <b>판을 어떻게 맞대는지</b>, 자세는 "+
     "<b>용접하는 사람이 어느 쪽에서 작업하는지</b>를 뜻합니다.<br>"+
@@ -707,8 +707,8 @@ const DIMCASES=[
    e:"실선·파선 양쪽에 기호가 있으면 <b>양면 용접</b>. 치수도 각각 적습니다."},
   {k:"d", t:"점 용접 지름 d", o:{sym:"spot",side:"arrow",dimL:"d8",dimR:"5×(30)"},
    e:"<b>d8  5×(30)</b> — 지름 8mm 점 용접을 <b>5개</b>, 간격 30mm로. 점·플러그 용접은 <b>지름 d</b>를 씁니다."},
-  {k:"around", t:"일주 + 현장 용접", o:{sym:"fillet",side:"arrow",dimL:"z5",allAround:true,field:true},
-   e:"<b>○ 일주 용접</b>(온 둘레) + <b>깃발 현장 용접</b>. 둘 다 화살표와 기준선이 만나는 자리에 붙습니다."},
+  {k:"around", t:"온둘레 + 현장 용접", o:{sym:"fillet",side:"arrow",dimL:"z5",allAround:true,field:true},
+   e:"<b>○ 온둘레 용접</b>(일주 용접) + <b>깃발 현장 용접</b>. 둘 다 화살표와 기준선이 만나는 자리에 붙습니다."},
   {k:"flat", t:"보조기호 — 평면", o:{sym:"vgroove",side:"arrow",sup:"flat"},
    e:"V형 맞대기 + <b>평면</b> 보조기호. 용접부를 판과 <b>같은 높이로 다듬질</b>합니다."},
   {k:"convex", t:"보조기호 — 볼록형", o:{sym:"fillet",side:"arrow",sup:"convex",dimL:"z6"},
@@ -751,7 +751,7 @@ function qSide(){
     prompt:"이 용접기호는 <b>어느 쪽</b>을 용접하라는 뜻일까요?",
     explain:"<b>"+SIDEN[side]+"</b> 입니다.<br>"+
       (side==="arrow"?"기호가 <b>실선(기준선)</b>에 붙었으므로 화살표가 가리키는 그 면을 용접합니다."
-       :side==="other"?"기호가 <b>파선(동일선)</b>에 붙었으므로 화살표 반대쪽을 용접합니다."
+       :side==="other"?"기호가 <b>파선(식별선)</b>에 붙었으므로 화살표 반대쪽을 용접합니다."
        :"실선·파선에 <b>대칭으로 둘 다</b> 붙었으므로 양면을 용접합니다.")+
       "<br>👉 <b>실선 = 화살표 쪽 / 파선 = 반대쪽</b>"};
 }
@@ -770,7 +770,7 @@ function qName(){
 function qSup(){
   const k=pick(Object.keys(SUP));
   const wrong=shuffle(Object.keys(SUP).filter(x=>x!==k)).slice(0,2).map(x=>SUP[x].n);
-  const opts=shuffle([SUP[k].n,...wrong,"일주 용접"]);
+  const opts=shuffle([SUP[k].n,...wrong,"온둘레 용접"]);
   return {draw:cv=>{const {g,w,h}=ctxOf(cv);
       drawCallout(g,w,h,{sym:"fillet",side:"arrow",sup:k,tail:false});},
     opts, answer:opts.indexOf(SUP[k].n),
@@ -786,7 +786,7 @@ function qMark(){
       drawCallout(g,w,h,{sym:"fillet",side:"arrow",allAround:isAround,field:!isAround,tail:false});},
     opts:o, answer:o.indexOf(ans),
     prompt:"화살표와 기준선이 만나는 곳의 <b>표시</b>가 뜻하는 것은?",
-    explain:isAround?"<b>일주 용접(○)</b> — 부재의 <b>온 둘레</b>를 빙 둘러 용접하라는 뜻입니다."
+    explain:isAround?"<b>온둘레 용접(○, 일주 용접)</b> — 부재의 <b>온 둘레</b>를 빙 둘러 용접하라는 뜻입니다."
                     :"<b>현장 용접(깃발)</b> — 공장이 아니라 <b>설치 현장</b>에서 용접하라는 뜻입니다."};
 }
 /* 숫자 뒤의 은/는 — 끝자리를 우리말로 읽어 받침이 있으면 '은'
@@ -848,7 +848,7 @@ function qConcept(){
      e:"꼬리에는 <b>특별 지시 사항</b>(용접 방법·허용 수준·자세·재료 등)을 적고, 적을 것이 없으면 생략합니다."},
     {p:"부재의 <b>양쪽</b>을 용접할 때의 표시 방법은?",
      o:["실선과 파선에 기호를 대칭으로 둘 다 그린다","실선에만 기호를 두 개 그린다","화살표를 두 개 그린다","꼬리에 ‘양면’이라고 적는다"],a:0,
-     e:"양면 용접은 기준선(실선)과 동일선(파선)에 <b>대칭으로 조합</b>해 표시합니다."},
+     e:"양면 용접은 기준선(실선)과 식별선(파선)에 <b>대칭으로 조합</b>해 표시합니다."},
     {p:"<b>필릿 용접</b>에 대한 설명으로 옳은 것은?",
      o:["T자나 겹치기 이음의 구석을 삼각형 단면으로 채우는 용접","두 판을 같은 평면에서 맞대어 붙이는 용접","구멍을 뚫고 그 안을 채우는 용접","전극으로 눌러 점으로 붙이는 용접"],a:0,
      e:"<b>필릿</b>은 구석을 채우는 용접이라 기호도 <b>직각삼각형</b>입니다. 맞대기보다 변형은 적지만 응력 집중은 큽니다."},
