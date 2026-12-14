@@ -797,6 +797,43 @@ L.push({
   anse: '각장(z) 6mm 필릿을 길이 50mm 로 3군데, 피치 100mm 로 놓는다. ○ 는 온둘레(일주) 용접 지시다.'
 });
 
+/* 원래 장마다 학생 PC·A4 활동지 주소(bp-sheet)를 고정하고, 이 장을 인용하는 주차 모듈 자료와
+   같은 단원의 앞뒤 장을 '관련 자료'로 잇는다(12-14). 주차 자료는 사례가 달라 '응용'으로 표시한다. */
+(function(){
+  var PREFIX="drawing-symbols-weld-", PAGE="weld-order.html", PLUS="handout/m3-plus.html", WEEKS={"9": [11], "17": [12], "13": [13], "24": [14], "26": [15], "27": [16], "29": [17]}, PLUSAT=[13];
+  var pad=function(w){ return (w<10?'0':'')+w; };
+  L.forEach(function(s,i){
+    var n=i+1, m=[];
+    s.materialId=PREFIX+n;
+    (WEEKS[n]||[]).forEach(function(w){
+      m.push({label:'응용 · '+w+'주 모듈 설명 장', url:PAGE+'?w='+w+'#slides'});
+      m.push({label:'응용 · '+w+'주 짝 PC 실습', url:'handout/class-w'+pad(w)+'.html#practice'});
+      m.push({label:'응용 · '+w+'주 유인물 A4', url:'handout/w'+pad(w)+'.html'});
+    });
+    if(PLUSAT.indexOf(n)>=0) m.push({label:'보충 · 쉬운 단계와 심화 양면지', url:PLUS});
+    var same=[]; L.forEach(function(x,k){ if(x.u===s.u) same.push(k); });
+    var at=same.indexOf(i), prev=same[at-1], next=same[at+1];
+    if(prev!=null) m.push({label:'선수 개념 · '+L[prev].t, url:'index.html?bp-slide='+PREFIX+(prev+1)});
+    if(next!=null) m.push({label:'다음 개념 · '+L[next].t, url:'index.html?bp-slide='+PREFIX+(next+1)});
+    s.materials=m;
+  });
+})();
+
+/* 짝 활동 뒤, 단원 형성평가의 첫 문항에서 새 조건을 판단한다. */
+var unitAssessments = {
+  "1. 용접 이음과 자세": {"q": "얇은 판 두 장의 일부를 포개어 끝을 잇습니다. 이 이음의 이름은?", "o": ["맞대기 이음", "겹치기 이음"], "a": 1, "e": "두 판의 면이 일부 포개지므로 겹치기 이음입니다."},
+  "2. 용접 홈의 형상": {"q": "두 판을 한쪽에서만 각각 비스듬히 가공해 맞대니 단면에 V자 홈이 생겼습니다. 홈 형상은?", "o": ["V형", "I형"], "a": 0, "e": "두 모재 끝의 경사면이 한쪽에서 만나 V자 단면을 이룹니다."},
+  "3. 용접기호의 구성": {"q": "작업장 제작 후 설치 위치에서 용접해야 하는 새 프레임입니다. 도면에서 현장 용접을 구별하는 보조 기호는?", "o": ["작은 원", "깃발"], "a": 1, "e": "화살표와 기준선이 만나는 곳의 깃발이 현장 용접 지시입니다."},
+  "4. 실선이냐 파선이냐": {"q": "교재의 이중 기준선에서 실선에는 기호가 없고 파선에만 필릿 기호가 있습니다. 용접할 곳은?", "o": ["화살표 반대쪽", "화살표 쪽"], "a": 0, "e": "파선 위의 기본 기호는 화살표 반대쪽을 나타냅니다."},
+  "5. 기본 기호": {"q": "지그의 직각 이음 모서리를 삼각 단면으로 채우라는 기본 기호를 찾습니다. 어느 용접인가요?", "o": ["점 용접", "필릿 용접"], "a": 1, "e": "직각 모서리에 놓이는 삼각 단면이 필릿 용접의 기본 기호와 대응합니다."},
+  "6. 보조 기호와 치수": {"q": "필릿 기호의 왼쪽에 z7, 오른쪽에 55가 쓰여 있습니다. 7 mm가 지시하는 것은?", "o": ["다리 길이", "용접 길이"], "a": 0, "e": "z는 필릿 단면의 다리 길이이며 오른쪽 55가 용접 길이입니다."},
+  "7. 도면에 적용하기": {"q": "조립도에서는 지지대 이음 C의 z4, 길이 35를 지시합니다. 작업표에 ‘이음 C, z4, 길이 53’이 적혀 있다면 바로잡을 값은?", "o": ["다리 길이를 35로", "용접 길이를 35로"], "a": 1, "e": "이음과 다리 길이는 일치하고 용접 길이만 원도와 다릅니다."}
+};
+Object.keys(unitAssessments).forEach(function (unit) {
+  var firstSlide = L.find(function (slide) { return slide.u === unit; });
+  firstSlide.assessment = unitAssessments[unit];
+});
+
 window.LESSON = L;
 window.LESSFIG = FIG;
 })();
