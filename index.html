@@ -6,7 +6,7 @@
 <script src="https://hongyul67-cpu.github.io/links/fixorder.js"></script>
 <!-- 그림 — 그리는 도구(fig.js)는 links 의 공용 파일, 그림 모음(figs.js)은 이 저장소 것. 배우기 첫 쪽이 불러오자마자 그려지므로 head 에 둔다 -->
 <script src="https://hongyul67-cpu.github.io/links/fig.js"></script>
-<script src="figs.js"></script>
+<script src="figs.js?v=weld1216"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>용접기호 마스터 — 화살표 쪽인가, 반대쪽인가</title>
 <style>
@@ -146,7 +146,7 @@
 <div class="wrap">
   <div class="eyebrow">Welding Symbols · 용접기호</div>
   <h1>용접기호 마스터</h1>
-  <p class="subtitle">용접기호는 <b>"어디를, 어떤 모양으로, 얼마나"</b>를 한 줄로 적은 것입니다. 가장 중요한 건 딱 하나 — <b>실선에 붙으면 화살표 쪽, 파선에 붙으면 반대쪽.</b></p>
+  <p class="subtitle">용접기호는 <b>"어디를, 어떤 모양으로, 얼마나"</b>를 한 줄로 적은 것입니다. 이중 기준선 방식(A)의 한쪽 용접에서는 <b>실선에 붙으면 화살표 쪽, 파선에 붙으면 반대쪽.</b></p>
   <p class="guide">📐 학기 수업 11~17주 · <a href="weld-order.html" style="font-weight:700">5~6차시 · 용접기호를 작업 지시로 읽기 수업 및 파일 과제 →</a></p>
 <details class="lesson-files" style="margin:.5rem 0 1rem"><summary style="padding:.7rem .3rem;cursor:pointer;font-weight:700">11~17주 인쇄 자료와 연계 수업</summary><div style="display:flex;gap:.45rem;flex-wrap:wrap;margin:.7rem 0"><a href="handout/w11.html" style="display:block;background:#edf4f9;border-radius:7px;color:#124568;padding:.65rem">11주 · 이음 위치 표시도</a><a href="handout/w12.html" style="display:block;background:#edf4f9;border-radius:7px;color:#124568;padding:.65rem">12주 · 이음 형상·기호 대응표</a><a href="handout/w13.html" style="display:block;background:#edf4f9;border-radius:7px;color:#124568;padding:.65rem">13주 · 지시 쪽 비교도</a><a href="handout/w14.html" style="display:block;background:#edf4f9;border-radius:7px;color:#124568;padding:.65rem">14주 · 용접 지시 항목표</a><a href="handout/w15.html" style="display:block;background:#edf4f9;border-radius:7px;color:#124568;padding:.65rem">15주 · 이음부별 지시 설명</a><a href="handout/w16.html" style="display:block;background:#edf4f9;border-radius:7px;color:#124568;padding:.65rem">16주 · 작업 지시 검토표</a><a href="handout/w17.html" style="display:block;background:#edf4f9;border-radius:7px;color:#124568;padding:.65rem">17주 · 개인 이음부 표시도와 지시문</a><a style="padding:.65rem" href="handout/m3-plus.html">양면 보충지</a></div><p>관련 과목 · <a href="https://hongyul67-cpu.github.io/manual-assembly-master/">기계수동조립</a> · <a href="https://hongyul67-cpu.github.io/machining-master/">기계공작법</a> · <a href="https://hongyul67-cpu.github.io/welding-master/">용접</a></p></details>
 
@@ -438,11 +438,11 @@ const SUP={
 /* opt: {sym, side:'arrow'|'other'|'both', allAround, field, dimL, dimR, tail, hi} */
 function drawCallout(g,w,h,opt){
   opt=opt||{};
-  const bx=w*0.30, by=h*0.50;                 // 기준선 시작점(= 화살표가 붙는 꺾임점)
-  const ex=Math.min(w*0.86, bx+w*0.5);        // 기준선 끝
+  const bx=w*(opt.dimR ? 0.22 : 0.30), by=h*0.50;                 // 기준선 시작점(= 화살표가 붙는 꺾임점)
+  const ex=opt.dimR ? w*0.93 : w*0.80;        // 기준선 끝
   const ax=bx-w*0.19, ay=by+h*0.27;           // 화살표 끝(부재를 가리킴)
   const s=Math.min(h*0.15, 26);
-  const cx=bx+(ex-bx)*0.45;
+  const cx=opt.dimR ? w*0.45 : bx+(ex-bx)*0.45;
   const on=k=>opt.hi===k;
   const c=k=>on(k)?RED:INK;
   const lw=k=>on(k)?2.8:1.5;
@@ -453,8 +453,10 @@ function drawCallout(g,w,h,opt){
   // 기준선(실선)
   line(g,bx,by,ex,by,c("base"),lw("base"));
   // 식별선(동일선 · 파선) — 실선 아래쪽
-  const dy=by+s*1.55;
-  line(g,bx,dy,ex,dy,c("dash"),lw("dash"),[7,5]);
+  // 방식 A의 대칭 양면과 두 판 사이 저항 점 용접에서는 파선을 생략한다.
+  const noDash=opt.side==="both" || opt.sym==="spot";
+  const dy=noDash ? by : by+s*1.55;
+  if(!noDash) line(g,bx,dy,ex,dy,c("dash"),lw("dash"),[7,5]);
 
   // 용접 기호
   const S=SYMS[opt.sym||"fillet"];
@@ -486,18 +488,10 @@ function drawCallout(g,w,h,opt){
 
 /* 이음 단면도 — 용접 비드가 어디에 붙는지 */
 function drawJoint(g,x,y,w,h,kind,side,label){
-  const t=Math.max(8,h*0.13);
+  const t=Math.max(8,Math.min(h*0.13,w*0.15));
   g.save();
   const plate=(px,py,pw,ph)=>{ g.fillStyle="#d9dfe5"; g.strokeStyle=INK; g.lineWidth=1.4;
     g.fillRect(px,py,pw,ph); g.strokeRect(px,py,pw,ph); };
-  const bead=(bx,by2,up)=>{ g.save(); g.fillStyle=HOT; g.strokeStyle="#8f4318"; g.lineWidth=1.2;
-    g.beginPath();
-    if(kind==="tee"){ const k=up?-1:1;
-      g.moveTo(bx,by2); g.lineTo(bx+t*1.6*(up?1:1),by2); g.lineTo(bx,by2+k*t*1.6); g.closePath();
-    } else { const k=up?-1:1;
-      g.moveTo(bx-t*1.2,by2); g.quadraticCurveTo(bx,by2+k*t*1.5, bx+t*1.2,by2); g.closePath(); }
-    g.fill(); g.stroke(); g.restore(); };
-
   if(kind==="tee"){
     const midX=x+w*0.5, baseY=y+h*0.72;
     plate(x+w*0.12, baseY, w*0.76, t);                    // 수평판
@@ -509,23 +503,51 @@ function drawJoint(g,x,y,w,h,kind,side,label){
     if(side==="other"||side==="both"){ g.save(); g.fillStyle=HOT; g.strokeStyle="#8f4318"; g.lineWidth=1.2;
       g.beginPath(); g.moveTo(midX-t/2,baseY); g.lineTo(midX-t/2-t*1.5,baseY); g.lineTo(midX-t/2,baseY-t*1.5);
       g.closePath(); g.fill(); g.stroke(); g.restore(); }
-  }else{                                                   // 맞대기
-    const cy=y+h*0.5, gap=t*0.5;
-    plate(x+w*0.10, cy-t/2, w*0.38, t);
-    plate(x+w*0.52, cy-t/2, w*0.38, t);
-    const mx=x+w*0.5;
-    if(side==="arrow"||side==="both") bead(mx,cy-t/2,true);
-    if(side==="other"||side==="both") bead(mx,cy+t/2,false);
+    if(label==="실제 이음 단면 (T 이음)"){
+      const ax=midX+t*0.65, ay=baseY-t*0.72, sx=x+w*0.91, sy=y+h*0.34;
+      line(g,sx,sy,ax,ay,INK,1.6);
+      arrowHead(g,ax,ay,Math.atan2(ay-sy,ax-sx),INK);
+    }
+  }else{
+    const cx=x+w/2, cy=y+h*0.48, u=Math.min(w*0.12,h*0.13);
+    // 단면의 회색은 모재, 주황색은 용접부. 겹침과 맞대기를 구분한다.
+    if(kind==="plug" || kind==="spot"){
+      plate(x+w*0.08,cy-u,w*0.65,u);
+      plate(x+w*0.27,cy,w*0.65,u);
+      g.fillStyle=HOT; g.strokeStyle="#8f4318"; g.beginPath();
+      if(kind==="spot") g.ellipse(cx,cy,u*0.92,u*0.44,0,0,Math.PI*2);
+      else{
+        g.moveTo(cx-u*0.60,cy-u); g.lineTo(cx+u*0.60,cy-u);
+        g.lineTo(cx+u*0.60,cy);g.quadraticCurveTo(cx,cy+u*0.54,cx-u*0.60,cy);
+      }
+    }else{
+      const top=cy-u*0.70, low=cy+u*0.70;
+      const left=kind==="square"||kind==="bevel"||kind==="jgroove" ? 0.18 : 0.84;
+      const right=kind==="square" ? 0.18 : 0.84;
+      plate(x+w*0.08,top,w*0.42,u*1.4);
+      plate(cx,top,w*0.42,u*1.4);
+      g.fillStyle=HOT; g.strokeStyle="#8f4318"; g.beginPath();
+      g.moveTo(cx-left*u,top);
+      g.quadraticCurveTo(cx,top-u*0.28,cx+right*u,top);
+      if(kind==="ugroove"||kind==="jgroove"){
+        g.lineTo(cx+right*u,cy);g.quadraticCurveTo(cx+right*u,low,cx+u*0.18,low);
+      }else g.lineTo(cx+u*0.18,low);
+      if(kind==="back") g.quadraticCurveTo(cx+u,low,cx+u*0.70,low+u*0.24);
+      if(kind==="back") g.quadraticCurveTo(cx,low+u*0.84,cx-u*0.70,low);
+      g.lineTo(cx-u*0.18,low);
+      if(kind==="ugroove") g.quadraticCurveTo(cx-left*u,low,cx-left*u,cy);
+    }
+    g.closePath();g.fill();g.stroke();
   }
-  if(label) txt(g,label,x+w/2,y+h-6,{s:11,c:"#5b7286",b:true});
+  if(label) txt(g,w<125?"이음 단면":label,x+w/2,y+h-6,{s:11,c:"#5b7286",b:true});
   g.restore();
 }
 
 /* ================= 배우기 ================= */
 const PARTS=[
-  {k:"arrow", n:"① 화살표(지시선)", t:"용접할 <b>그 자리</b>를 콕 집어 가리킵니다. 기울기는 자유이고, 기준선 한쪽 끝에 붙습니다."},
-  {k:"base",  n:"② 기준선 — 실선", t:"모든 기호가 올라앉는 선. <b>여기 붙은 기호 = 화살표 쪽을 용접</b>한다는 뜻입니다. 도면의 이음부와 나란히 긋습니다."},
-  {k:"dash",  n:"③ 식별선 — 파선", t:"실선과 짝을 이루는 <b>점선</b>(2015 교과서 이름은 동일선). <b>여기 붙은 기호 = 화살표 반대쪽</b>을 용접합니다. 실선 위쪽에 그려도 됩니다."},
+  {k:"arrow", n:"① 화살표(지시선)", t:"용접할 <b>그 자리</b>를 콕 집어 가리킵니다. 기준선 한쪽 끝에 비스듬히 연결합니다."},
+  {k:"base",  n:"② 기준선 — 실선", t:"도면의 아래 모서리와 나란히 긋습니다. 이중 기준선에서 실선에만 필릿 기호가 있으면 <b>화살표 쪽</b>을 용접합니다."},
+  {k:"dash",  n:"③ 식별선 — 파선", t:"실선과 짝을 이루는 <b>끊긴 선</b>(2015 교과서 이름은 동일선). <b>여기 붙은 기호 = 화살표 반대쪽</b>을 용접합니다. 실선 위쪽에 그려도 됩니다."},
   {k:"around",n:"④ 온둘레 용접(○)", t:"화살표와 기준선이 만나는 곳에 <b>동그라미</b>. 부재의 <b>온 둘레</b>를 빙 둘러 용접하라는 뜻입니다."},
   {k:"field", n:"⑤ 현장 용접(깃발)", t:"같은 자리에 <b>깃발</b>. 공장이 아니라 <b>설치 현장</b>에서 용접하라는 뜻입니다."},
   {k:"tail",  n:"⑥ 꼬리", t:"용접 방법·자세·재료 같은 <b>특별 지시</b>를 적는 자리입니다. 적을 게 없으면 생략합니다."}
@@ -539,7 +561,7 @@ const LEARN=[
    body:"용접기호는 <b>그림 한 덩어리</b>입니다. 부품을 하나씩 눌러 보면 금방 익숙해집니다.<br><br>구성은 <span class='hl'>화살표 + 기준선(실선) + 식별선(파선) + 용접기호 + 꼬리</span>. 여기에 필요하면 온둘레(일주) 용접(○)과 현장 용접(깃발)이 붙습니다.<br><br>아래 버튼을 눌러 <b>빨갛게 표시되는 부분</b>이 무엇인지 확인해 보세요.",
    widget:"wCallout"},
   {title:"③ 이 단원의 전부 — 실선이냐 파선이냐",
-   body:"용접기호에서 <b>딱 하나만 외운다면 이것</b>입니다.<br><br><span class='hl'>기호가 실선(기준선)에 붙으면 → 화살표가 가리키는 쪽을 용접</span><br><span class='hl'>기호가 파선(동일선)에 붙으면 → 화살표 반대쪽을 용접</span><br><br>양쪽 다 용접하면 실선·파선에 <b>대칭으로 둘 다</b> 그립니다.<br><br>아래 버튼을 바꿔 가며, 오른쪽 <b>실제 이음 단면</b>에서 주황색 용접부가 어디로 옮겨 가는지 보세요.",
+   body:"용접기호에서 <b>딱 하나만 외운다면 이것</b>입니다.<br><br><span class='hl'>기호가 실선(기준선)에 붙으면 → 화살표가 가리키는 쪽을 용접</span><br><span class='hl'>기호가 파선(동일선)에 붙으면 → 화살표 반대쪽을 용접</span><br><br>같은 필릿을 양면에 대칭으로 용접할 때는 <b>파선을 생략하고 실선 위아래에</b> 기호를 그립니다.<br><br>아래 버튼을 바꿔 가며, 오른쪽 <b>실제 이음 단면</b>에서 주황색 용접부가 어디로 옮겨 가는지 보세요.",
    widget:"wSide"},
   {title:"④ 기본 기호 — 용접부 모양을 닮았다",
    body:"기본 기호는 어렵게 외울 게 없습니다. <b>용접부의 단면 모양을 그대로 본뜬 그림</b>이기 때문입니다.<br><br>V형 홈이면 <b>V</b>, U형 홈이면 <b>U</b>, 구석을 삼각형으로 채우면 <b>삼각형</b>, 점으로 붙이면 <b>동그라미</b>. 카드를 눌러 기호와 실제 이음 단면을 나란히 확인하세요.",
@@ -561,7 +583,7 @@ const JOINTS=[
   {n:"맞대기 이음",  d:"두 판을 같은 면에서 마주 대고 잇는다",
    g:pl(8,32,48,10)+pl(64,32,48,10)+bead(60,37,5)},
   {n:"모서리 이음",  d:"두 판이 ㄱ자로 만나는 모서리를 잇는다",
-   g:pl(20,20,10,44)+pl(20,54,64,10)+bead(25,25,5)},
+   g:pl(20,20,10,34)+pl(20,54,64,10)+bead(30,54,5)},
   {n:"변두리 이음",  d:"겹쳐 세운 두 판의 끝(변두리)을 잇는다",
    g:pl(48,14,10,50)+pl(62,14,10,50)+bead(60,18,6)},
   {n:"겹치기 이음",  d:"두 판을 포개 놓고 끝을 잇는다",
@@ -640,8 +662,8 @@ el("partBtns").addEventListener("click",e=>{
 });
 function drawCalloutPage(){
   const {g,w,h}=ctxOf(el("calloutCv"));
-  drawCallout(g,w,h,{sym:"fillet",side:"both",allAround:true,field:true,
-    dimL:"z6",dimR:"3×50(100)",hi:PARTS[partIdx].k,tailText:"ISO 4063"});
+  drawCallout(g,w,h,{sym:"fillet",side:"arrow",allAround:true,field:true,
+    dimL:"z6",hi:PARTS[partIdx].k,tailText:"111"});
   el("partExplain").innerHTML="<b>"+PARTS[partIdx].n+"</b> — "+PARTS[partIdx].t;
 }
 
@@ -662,9 +684,9 @@ function drawSidePage(){
   drawJoint(g,half+8,14,w-half-16,h-28,"tee",sideNow,"실제 이음 단면 (T 이음)");
   const M={arrow:["화살표 쪽","기호가 <b>실선</b>에 붙었습니다 → 화살표가 가리키는 <b>그 면</b>을 용접합니다."],
            other:["화살표 반대쪽","기호가 <b>파선</b>에 붙었습니다 → 화살표가 가리키는 면의 <b>반대쪽</b>을 용접합니다."],
-           both :["양쪽 모두","실선·파선에 <b>대칭으로 둘 다</b> 붙었습니다 → <b>양면</b>을 용접합니다."]};
+           both :["양쪽 모두","파선 없이 실선 위아래에 <b>같은 기호</b>가 대칭입니다 → <b>양면</b>을 용접합니다."]};
   el("sideKey").innerHTML="✅ <b>"+M[sideNow][0]+"</b><br>"+M[sideNow][1]+
-    "<br><br>👉 외우는 법: <b>실선은 화살표 쪽, 파선은 반대쪽.</b> 시험에서 여기서 제일 많이 틀립니다.";
+    "<br><br>여기서는 단면의 오른쪽 구석을 화살표가 가리킵니다. <b>주황색으로 칠한 곳</b>이 용접부입니다.";
 }
 
 /* ---- 쪽3 ---- */
@@ -693,7 +715,7 @@ function drawSymDetail(){
   txt(g,"기호",(half)/2,h*0.88,{s:11,c:"#5b7286",b:true});
   g.save(); g.setLineDash([3,4]); g.strokeStyle="#c8bfa6"; g.lineWidth=1;
   g.beginPath(); g.moveTo(half,10); g.lineTo(half,h-10); g.stroke(); g.restore();
-  drawJoint(g,half+8,10,w-half-16,h-20,S.j==="tee"?"tee":"butt","arrow","실제 이음 단면");
+  drawJoint(g,half+8,10,w-half-16,h-20,S.j==="tee"?"tee":symNow,"arrow","이음 단면 예시");
   el("symExplain").innerHTML="<b>"+S.n+"</b> — "+S.d;
 }
 
@@ -704,19 +726,19 @@ const DIMCASES=[
   {k:"a", t:"필릿 목두께 a", o:{sym:"fillet",side:"arrow",dimL:"a4"},
    e:"<b>a4</b> — 같은 삼각형의 <b>높이</b>(목두께)가 4mm. z와 a는 서로 다른 값이니 문자를 꼭 확인해야 합니다."},
   {k:"n", t:"단속 필릿 n×l(e)", o:{sym:"fillet",side:"arrow",dimL:"z6",dimR:"3×50(100)"},
-   e:"<b>z6  3×50(100)</b> — 각장 6mm 필릿을 <b>50mm 길이로 3군데</b>, <b>간격(피치) 100mm</b>로 띄엄띄엄 용접. 간격은 한 용접부 끝에서 다음 용접부 시작까지입니다. 개수·길이·간격은 기호 <b>오른쪽</b>."},
-  {k:"both", t:"양면 지그재그", o:{sym:"fillet",side:"both",dimL:"z6",dimR:"3×50(100)",dimLo:"z6"},
-   e:"실선·파선 양쪽에 기호가 있으면 <b>양면 용접</b>. 치수도 각각 적습니다."},
-  {k:"d", t:"점 용접 지름 d", o:{sym:"spot",side:"arrow",dimL:"d8",dimR:"5×(30)"},
-   e:"<b>d8  5×(30)</b> — 지름 8mm 점 용접을 <b>5개</b>, 간격 30mm로. 점·플러그 용접은 <b>지름 d</b>를 씁니다."},
+   e:"<b>z6  3×50(100)</b> — 각장 6mm 필릿을 <b>50mm 길이로 3군데</b>, <b>간격 100mm</b>로 띄엄띄엄 용접. 간격은 한 용접부 끝에서 다음 용접부 시작까지입니다. 개수·길이·간격은 기호 <b>오른쪽</b>."},
+  {k:"both", t:"양면 대칭 필릿", o:{sym:"fillet",side:"both",dimL:"z6",dimLo:"z6"},
+   e:"파선 없이 실선 위아래로 대칭인 <b>양면 필릿 용접</b>입니다. z6을 각각 적었으므로 두 쪽 모두 각장 6 mm입니다."},
+  {k:"d", t:"점 용접 지름 d", o:{sym:"spot",side:"arrow",dimL:"d8",dimR:"5(30)"},
+   e:"<b>d8  5(30)</b> — 지름 8mm 점 용접을 <b>5개</b>, 이웃한 점의 중심 간격 30mm로. 점·플러그 용접은 <b>지름 d</b>를 씁니다."},
   {k:"around", t:"온둘레 + 현장 용접", o:{sym:"fillet",side:"arrow",dimL:"z5",allAround:true,field:true},
    e:"<b>○ 온둘레 용접</b>(일주 용접) + <b>깃발 현장 용접</b>. 둘 다 화살표와 기준선이 만나는 자리에 붙습니다."},
   {k:"flat", t:"보조기호 — 평면", o:{sym:"vgroove",side:"arrow",sup:"flat"},
    e:"V형 맞대기 + <b>평면</b> 보조기호. 용접부를 판과 <b>같은 높이로 다듬질</b>합니다."},
-  {k:"convex", t:"보조기호 — 볼록형", o:{sym:"fillet",side:"arrow",sup:"convex",dimL:"z6"},
-   e:"필릿 + <b>볼록형</b>. 표면이 볼록하게 솟은 모양으로 마무리합니다."},
-  {k:"concave", t:"보조기호 — 오목형", o:{sym:"fillet",side:"arrow",sup:"concave",dimL:"z6"},
-   e:"필릿 + <b>오목형</b>. 표면이 오목하게 들어간 모양으로 마무리합니다."}
+  {k:"convex", t:"보조기호 — 볼록형", o:{sym:"vgroove",side:"arrow",sup:"convex"},
+   e:"V형 맞대기 + <b>볼록형</b>. 표면이 볼록하게 솟은 모양으로 마무리합니다."},
+  {k:"concave", t:"보조기호 — 오목형", o:{sym:"vgroove",side:"arrow",sup:"concave"},
+   e:"V형 맞대기 + <b>오목형</b>. 표면이 오목하게 들어간 모양으로 마무리합니다."}
 ];
 let dimIdx=0;
 el("dimSeg").innerHTML=DIMCASES.map((c,i)=>
@@ -734,7 +756,7 @@ function drawDimPage(){
   el("dimTable").innerHTML="<tr><th>문자</th><th>뜻</th><th>적는 자리</th></tr>"+
     [["z","필릿 각장(삼각형의 변)","기호 왼쪽"],["a","필릿 목두께(삼각형의 높이)","기호 왼쪽"],
      ["s","맞대기 용접의 용입 깊이","기호 왼쪽"],["l","용접 길이","기호 오른쪽"],
-     ["n","용접부의 개수","기호 오른쪽"],["(e)","단속 용접의 간격(피치) — 용접부 끝에서 다음 용접부 시작까지","기호 오른쪽"],
+     ["n","용접부의 개수","기호 오른쪽"],["(e)","단속 용접의 간격 — 용접부 끝에서 다음 용접부 시작까지","기호 오른쪽"],
      ["d","점·플러그 용접의 지름","기호 왼쪽"]]
     .map(r=>"<tr><td class='k'>"+r[0]+"</td><td class='l'>"+r[1]+"</td><td>"+r[2]+"</td></tr>").join("");
 }
@@ -746,7 +768,7 @@ let quiz=null;
 
 const SIDEN={arrow:"화살표 쪽",other:"화살표 반대쪽",both:"양쪽 모두"};
 function qSide(){
-  const side=pick(["arrow","other","both"]), sym=pick(SKEYS);
+  const side=pick(["arrow","other","both"]), sym=pick(["fillet","vgroove","ugroove"]);
   const opts=["화살표 쪽","화살표 반대쪽","양쪽 모두","알 수 없음"];
   return {draw:cv=>{const {g,w,h}=ctxOf(cv); drawCallout(g,w,h,{sym,side,tail:false});},
     opts, answer:opts.indexOf(SIDEN[side]),
@@ -754,8 +776,8 @@ function qSide(){
     explain:"<b>"+SIDEN[side]+"</b> 입니다.<br>"+
       (side==="arrow"?"기호가 <b>실선(기준선)</b>에 붙었으므로 화살표가 가리키는 그 면을 용접합니다."
        :side==="other"?"기호가 <b>파선(식별선)</b>에 붙었으므로 화살표 반대쪽을 용접합니다."
-       :"실선·파선에 <b>대칭으로 둘 다</b> 붙었으므로 양면을 용접합니다.")+
-      "<br>👉 <b>실선 = 화살표 쪽 / 파선 = 반대쪽</b>"};
+       :"파선 없이 실선 위아래에 <b>같은 기호가 대칭</b>이므로 양면을 용접합니다.")+
+      "<br>이중 기준선에서 한쪽만 용접할 때는 <b>실선은 화살표 쪽, 파선은 반대쪽</b>입니다."};
 }
 function qName(){
   const k=pick(SKEYS);
@@ -774,7 +796,7 @@ function qSup(){
   const wrong=shuffle(Object.keys(SUP).filter(x=>x!==k)).slice(0,2).map(x=>SUP[x].n);
   const opts=shuffle([SUP[k].n,...wrong,"온둘레 용접"]);
   return {draw:cv=>{const {g,w,h}=ctxOf(cv);
-      drawCallout(g,w,h,{sym:"fillet",side:"arrow",sup:k,tail:false});},
+      drawCallout(g,w,h,{sym:"vgroove",side:"arrow",sup:k,tail:false});},
     opts, answer:opts.indexOf(SUP[k].n),
     prompt:"기본 기호 바깥쪽에 붙은 <b>보조기호</b>의 뜻은?",
     explain:"<b>"+SUP[k].n+"</b> — "+SUP[k].d+"<br>보조기호가 <b>없으면</b> 표면 형상을 특별히 지시하지 않는다는 뜻입니다."};
@@ -797,18 +819,16 @@ function eunNeun(n){ return "013678".includes(String(n).slice(-1)) ? "은" : "�
 function qDim(){
   const t=rnd(3);
   if(t===0){
-    const z=[4,5,6,8,9,10][rnd(6)], n=[2,3,4,5][rnd(4)], l=[30,40,50,60][rnd(4)], e=[100,120,150,200][rnd(4)];
-    const kinds=["용접부의 개수","한 군데의 용접 길이(mm)","용접부 사이의 간격(피치, mm)","필릿의 각장(mm)"];
-    const vals ={ "용접부의 개수":n, "한 군데의 용접 길이(mm)":l, "용접부 사이의 간격(피치, mm)":e, "필릿의 각장(mm)":z };
+    const z=[4,5,6,8,9,10][rnd(6)], n=pick([2,3,4,5].filter(v=>v!==z)), l=[30,40,50,60][rnd(4)], e=[100,120,150,200][rnd(4)];
+    const kinds=["용접부의 개수","한 군데의 용접 길이(mm)","용접부 사이의 빈 간격(mm)","필릿의 각장(mm)"];
+    const vals ={ "용접부의 개수":n, "한 군데의 용접 길이(mm)":l, "용접부 사이의 빈 간격(mm)":e, "필릿의 각장(mm)":z };
     const ask=pick(kinds), ans=String(vals[ask]);
-    const opts=shuffle([...new Set([String(n),String(l),String(e),String(z)])]);
-    while(opts.length<4) opts.push(String(Math.max(...opts.map(Number))+7));
-    if(!opts.includes(ans)) opts[0]=ans;
+    const opts=shuffle([n,l,e,z].map(String));
     return {draw:cv=>{const {g,w,h}=ctxOf(cv);
         drawCallout(g,w,h,{sym:"fillet",side:"arrow",dimL:"z"+z,dimR:n+"×"+l+"("+e+")",tail:false});},
-      opts:shuffle(opts).slice(0,4), answer:-1, dyn:{ask,ans},
+      opts, answer:opts.indexOf(ans),
       prompt:"<code class='m'>z"+z+"  "+n+"×"+l+"("+e+")</code> 로 적힌 단속 필릿 용접입니다.<br><b>"+ask+"</b>는?",
-      explain:"<code>z"+z+"</code> = 각장 "+z+"mm, <code>"+n+"×"+l+"("+e+")</code> = <b>"+l+"mm 길이로 "+n+"군데</b>, 간격 "+e+"mm.<br>"+
+      explain:"<code>z"+z+"</code> = 각장 "+z+"mm, <code>"+n+"×"+l+"("+e+")</code> = <b>"+l+"mm 길이로 "+n+"군데</b>. 한 용접부 끝부터 다음 시작까지 빈 간격이 "+e+"mm입니다.<br>"+
         "<b>"+ask+" = "+ans+"</b><br>크기는 기호 <b>왼쪽</b>, 개수·길이·간격은 기호 <b>오른쪽</b>."};
   }
   if(t===1){
@@ -821,46 +841,46 @@ function qDim(){
       opts:o, answer:o.indexOf(ans),
       prompt:"기호 왼쪽의 <b><code class='m'>"+(useZ?"z":"a")+"6</code></b> 이 뜻하는 것은?",
       explain:"<b>z</b> = 각장(단면에 그릴 수 있는 최대 이등변삼각형의 <b>변</b>), <b>a</b> = 목두께(그 삼각형의 <b>높이</b>).<br>"+
-        "같은 필릿이라도 z와 a는 값이 다르므로 <b>문자를 반드시 확인</b>해야 합니다."};
+        "따라서 <b>"+(useZ?"z6은 각장 6 mm":"a6은 목두께 6 mm")+"</b>입니다."};
   }
-  const d=[5,6,8,10][rnd(4)], n=[4,5,6,8][rnd(4)];
+  const d=[5,6,8,10][rnd(4)], n=pick([4,5,6,8].filter(v=>v!==d));
   const opts=shuffle([String(d),String(n),String(d*n),String(d+n)]).slice(0,4);
   return {draw:cv=>{const {g,w,h}=ctxOf(cv);
-      drawCallout(g,w,h,{sym:"spot",side:"arrow",dimL:"d"+d,dimR:n+"×(30)",tail:false});},
+      drawCallout(g,w,h,{sym:"spot",side:"arrow",dimL:"d"+d,dimR:n+"(30)",tail:false});},
     opts, answer:opts.indexOf(String(d)),
-    prompt:"<code class='m'>d"+d+"  "+n+"×(30)</code> 로 적힌 <b>점 용접</b>입니다.<br>점 용접부 <b>하나의 지름</b>은 몇 mm일까요?",
-    explain:"<b>d = 점 용접부의 지름</b>이므로 <b>"+d+"mm</b>. "+n+eunNeun(n)+" 점의 <b>개수</b>, (30)은 <b>간격</b>입니다."};
+    prompt:"<code class='m'>d"+d+"  "+n+"(30)</code> 로 적힌 <b>점 용접</b>입니다.<br>점 용접부 <b>하나의 지름</b>은 몇 mm일까요?",
+    explain:"<b>d = 점 용접부의 지름</b>이므로 <b>"+d+"mm</b>. "+n+eunNeun(n)+" 점의 <b>개수</b>, (30)은 이웃한 두 점의 <b>중심 사이 거리 30 mm</b>입니다."};
 }
 function qConcept(){
   const Q=[
     {p:"용접기호에 관한 한국 산업 표준의 번호는?",
      o:["KS B ISO 2553","KS A 0005","KS D 3503","KS B 0001"],a:0,
-     e:"<b>KS B ISO 2553</b>(용접, 브레이징 및 솔더링 접합부 — 도면에서 기호 표시)에 규정되어 있습니다. 예전 번호 KS B 0052 는 2023년에 폐지되고 이 규격으로 바뀌었습니다. 교과서·옛 기출에 KS B 0052 로 나오면 같은 내용입니다."},
+     e:"<b>KS B ISO 2553</b>(용접과 관련 공정 — 도면에서 기호 표시 — 용접 이음부)에 규정되어 있습니다. 예전 번호 KS B 0052 는 2023년에 폐지되고 이 규격으로 바뀌었습니다. 옛 기출의 표기와 구분하세요. 이 수업은 이중 기준선 방식(A)을 다룹니다."},
     {p:"용접기호에서 <b>화살표의 기울기</b>에 대한 설명으로 옳은 것은?",
-     o:["특별한 의미가 없으며 기준선 한쪽 끝에 일정한 각도로 붙인다","45°로 고정한다","기울기가 용접 자세를 뜻한다","항상 수직으로 그린다"],a:0,
-     e:"화살표의 <b>위치·기울기 자체에는 특별한 의미가 없습니다.</b> 중요한 것은 화살표가 <b>어느 면</b>을 가리키느냐입니다."},
+     o:["기준선 한쪽 끝에 비스듬히 연결하고 이음을 가리킨다","45°로 고정한다","기울기가 용접 자세를 뜻한다","항상 수직으로 그린다"],a:0,
+     e:"기준선과 각을 이루어 <b>용접할 이음</b>을 가리킵니다. 화살표의 기울기로 용접 자세를 정하지 않습니다."},
     {p:"용접기호의 <b>기준선</b>은 어떻게 긋는가?",
-     o:["도면의 이음부를 표시하는 선과 평행하게","항상 수직으로","이음부와 45°가 되게","방향은 상관없다"],a:0,
-     e:"기준선은 <b>이음부와 평행</b>하게 긋고, 불가능한 경우에만 수직으로 기입합니다."},
-    {p:"<b>보조기호가 없는</b> 용접기호는 무엇을 뜻하는가?",
+     o:["원칙적으로 도면 아래 모서리와 평행하게","항상 수직으로","이음부와 45°가 되게","방향은 상관없다"],a:0,
+     e:"기준선은 <b>도면 아래 모서리와 평행</b>하게 긋습니다. 공간이 부족하면 기호 전체를 90° 돌려 오른쪽 모서리와 나란히 둡니다."},
+    {p:"<b>표면 모양 보조기호가 없는</b> 용접기호는 무엇을 뜻하는가?",
      o:["용접부 표면의 형상을 정확히 지시할 필요가 없다는 뜻","용접하지 않는다는 뜻","반드시 평면으로 다듬으라는 뜻","현장 용접이라는 뜻"],a:0,
-     e:"보조기호는 표면 형상을 <b>특별히 지시할 때만</b> 붙입니다. 없으면 형상을 따지지 않는다는 뜻입니다."},
+     e:"이 기호에서 특정 표면 모양을 지정하지 않았다는 뜻입니다. 다른 도면 지시와 품질 기준은 지켜야 합니다."},
     {p:"용접기호의 <b>꼬리</b>에 적는 내용으로 알맞은 것은?",
      o:["용접 방법·자세·재료 등 특별 지시 사항","용접부의 길이","판의 두께","도면 번호"],a:0,
      e:"꼬리에는 <b>특별 지시 사항</b>(용접 방법·허용 수준·자세·재료 등)을 적고, 적을 것이 없으면 생략합니다."},
-    {p:"부재의 <b>양쪽</b>을 용접할 때의 표시 방법은?",
-     o:["실선과 파선에 기호를 대칭으로 둘 다 그린다","실선에만 기호를 두 개 그린다","화살표를 두 개 그린다","꼬리에 ‘양면’이라고 적는다"],a:0,
-     e:"양면 용접은 기준선(실선)과 식별선(파선)에 <b>대칭으로 조합</b>해 표시합니다."},
+    {p:"이중 기준선 방식(A)에서 같은 필릿을 <b>양쪽에 대칭으로</b> 용접할 때 권장하는 표시는?",
+     o:["파선을 생략하고 실선 위아래에 대칭으로 그린다","실선 위쪽에만 기호를 나란히 두 개 그린다","화살표를 두 개 그린다","꼬리에 ‘양면’이라고 적는다"],a:0,
+     e:"양쪽 기호가 같은 대칭 용접은 <b>실선 위아래에 한 개씩</b> 마주 보게 그립니다. 이때 파선은 생략합니다."},
     {p:"<b>필릿 용접</b>에 대한 설명으로 옳은 것은?",
      o:["T자나 겹치기 이음의 구석을 삼각형 단면으로 채우는 용접","두 판을 같은 평면에서 맞대어 붙이는 용접","구멍을 뚫고 그 안을 채우는 용접","전극으로 눌러 점으로 붙이는 용접"],a:0,
-     e:"<b>필릿</b>은 구석을 채우는 용접이라 기호도 <b>직각삼각형</b>입니다. 맞대기보다 변형은 적지만 응력 집중은 큽니다."},
-    {p:"겹친 두 판에 <b>구멍을 뚫고 그 구멍 안을</b> 용접해 붙이는 것은?",
+     e:"<b>필릿</b>은 구석을 채우는 용접이라 기호도 <b>직각삼각형</b>입니다. 삼각형의 두 변이 모재를 따라 놓입니다."},
+    {p:"겹친 두 판 중 한 판의 <b>구멍을 용착 금속으로 채워</b> 아래 판에 붙이는 것은?",
      o:["플러그(슬롯) 용접","필릿 용접","V형 맞대기 용접","이면 용접"],a:0,
      e:"<b>플러그(슬롯) 용접</b>. 기호는 구멍을 본뜬 <b>직사각형</b>입니다."},
     {p:"<b>점 용접</b>의 기본 기호 모양은?",
      o:["원","직사각형","삼각형","V자"],a:0,
      e:"점으로 붙이므로 기호도 <b>원</b>입니다. 겹치기 이음의 저항 용접에 씁니다."},
-    {p:"두꺼운 판에서 용착금속을 아끼려고 홈 바닥을 <b>둥글게</b> 판 맞대기 용접은?",
+    {p:"두꺼운 판에서 용착금속을 아끼려고 두 판의 홈 바닥을 모두 <b>둥글게</b> 판 맞대기 용접은?",
      o:["U형 맞대기 용접","V형 맞대기 용접","I형 맞대기 용접","필릿 용접"],a:0,
      e:"<b>U형</b>은 홈을 둥글게 파 V형보다 용착금속이 적게 듭니다. 한쪽만 둥글게 파면 <b>J형</b>입니다."}
   ];
@@ -877,7 +897,6 @@ const GEN={
 
 function renderQ(){
   const q=quiz.q;
-  if(q.dyn && q.answer<0) q.answer=q.opts.indexOf(q.dyn.ans);
   qPrompt.innerHTML=q.prompt;
   qCvBox.classList.toggle("hidden",!!q.noPic);
   if(!q.noPic) q.draw(qCv);
@@ -897,7 +916,8 @@ function renderQ(){
   btnNext.classList.add("hidden"); qExplain.classList.add("hidden");
   qToast.className="toast go"; qToast.innerHTML="보기를 고른 뒤 <b>제출</b>을 누르세요.";
   el("qRound").textContent=quiz.round; el("qTotal").textContent=quiz.total;
-  el("qScore").textContent=quiz.score; el("qCombo").textContent="연속 "+quiz.combo;
+  el("qScore").textContent=quiz.type==="exam"?"—":quiz.score;
+  el("qCombo").textContent=quiz.type==="exam"?"채점은 마지막에":"연속 "+quiz.combo;
 }
 function submitQ(){
   if(quiz.answered||quiz.sel==null) return;
@@ -909,8 +929,9 @@ function submitQ(){
   const btns=qChoices.querySelectorAll(".choice");
   btns.forEach((b,i)=>{ b.disabled=true; b.classList.remove("sel");
     if(i===q.answer) b.classList.add("correct"); else if(i===quiz.sel) b.classList.add("wrong"); });
-  ok?fxRight(btns[quiz.sel]):fxWrong(btns[quiz.sel]);
-  el("qScore").textContent=quiz.score; el("qCombo").textContent="연속 "+quiz.combo;
+  if(quiz.type!=="exam") { if(ok) fxRight(btns[quiz.sel]); else fxWrong(btns[quiz.sel]); }
+  el("qScore").textContent=quiz.type==="exam"?"—":quiz.score;
+  el("qCombo").textContent=quiz.type==="exam"?"채점은 마지막에":"연속 "+quiz.combo;
   qToast.className="toast "+(ok?"ok":"no");
   qToast.textContent=ok?(quiz.combo>=3?"정답! "+quiz.combo+"연속 🔥":"정답이에요!")
                        :"아쉬워요. 정답은 "+"①②③④"[q.answer]+"번.";
@@ -957,7 +978,7 @@ function examMaskNow(q, sel, ok, shot, explainHtml, opts){
     if(!quiz.rev) quiz.rev=[];
     const ok=quiz.score>before;
     let shot=null;
-    try{ const cv=examCv(); if(cv) shot=cv.toDataURL("image/png"); }catch(e){}
+    try{ const cv=examCv(); if(!q.noPic && cv) shot=cv.toDataURL("image/png"); }catch(e){}
     examMaskNow(q, sel, ok, shot, qExplain.innerHTML, opts);
   };
   if(typeof btnSubmit!=="undefined" && btnSubmit) btnSubmit.onclick=submitQ;
@@ -1058,7 +1079,7 @@ function finish(){
   qToast.textContent=pct+"점 · "+quiz.score+"/"+quiz.total+" 정답 · 최고 "+quiz.best+"연속 · "+sec+"초";
   qExplain.classList.remove("hidden");
   qExplain.innerHTML= pct>=80?"훌륭합니다! 이제 용접 도면의 기호를 혼자 읽을 수 있습니다."
-    : pct>=60?"좋아요. <b>📖 배우기 ②쪽</b>에서 실선·파선을 바꿔 가며 단면이 어떻게 달라지는지 한 번 더 보세요."
+    : pct>=60?"좋아요. <b>📖 배우기 ③쪽</b>에서 실선·파선을 바꿔 가며 단면이 어떻게 달라지는지 한 번 더 보세요."
     : "<b>📖 배우기</b>로 돌아가세요. <b>실선 = 화살표 쪽, 파선 = 반대쪽</b> 하나만 잡아도 절반은 맞힙니다.";
   btnSubmit.classList.add("hidden"); btnNext.classList.add("hidden");
   fxBanner({icon:pct>=80?"🏆":"💪", title:pct+"점!",
@@ -1094,7 +1115,6 @@ window.addEventListener("resize",()=>{
    보기를 누르는 순간 채점(1회) · 해설은 끝난 뒤 「틀린 문제 다시 보기」에서만 보인다. */
 function arcadeQ(){
   const q=GEN.exam();
-  if(q.dyn && q.answer<0) q.answer=q.opts.indexOf(q.dyn.ans);
   return {prompt:q.prompt, opts:q.opts, answer:q.answer, explain:q.explain, draw:q.noPic?null:q.draw};
 }
 el("tabArcade").onclick=()=>{
@@ -1121,7 +1141,7 @@ renderLearn();
 </script>
 <!-- 수업 슬라이드 — 원고(lesson.js)는 이 저장소 것, 화면(board-pro.js)은 links 의 공용 파일이다.
      저장소마다 사본을 두지 않는다. 뷰어를 고칠 일이 생기면 links 저장소에서 고친다. -->
-<script src="lesson.js"></script>
+<script src="lesson.js?v=weld1216"></script>
 <script src="https://hongyul67-cpu.github.io/links/board-pro.js"></script>
 <script>
 (function(){
