@@ -140,6 +140,30 @@
     .choices{grid-template-columns:1fr} .prompt{font-size:.98rem}
     .tab{padding:12px 8px} table.t{font-size:.78rem} table.t th,table.t td{padding:6px 4px}
   }
+  /* 작은 화면에서 모서리 단추가 그림·치수·보기를 가리지 않게 본문에 놓는다. */
+  #weldTools{display:contents}
+  @media screen and (max-width:1100px){
+    #weldTools:not(:empty){
+      display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+      gap:8px;margin:0 auto 16px
+    }
+    #weldTools > *{position:static!important;z-index:auto!important;max-width:100%}
+    html.bb-hide #weldTools > :is(#rk-badge,button){opacity:1!important}
+    html.bb-hide #weldTools > button{pointer-events:auto!important}
+    #weldTools > button{min-height:42px;min-width:42px;box-shadow:none}
+    #weldTools > #rk-badge{order:-2}
+    #weldTools > #fxSnd{order:-1}
+    #weldTools > .tr-btn{order:1}
+  }
+  @media screen and (max-width:460px){
+    #weldTools > #rk-badge{flex-basis:calc(100% - 124px);text-align:center}
+  }
+  /* 모바일에서 계산된 이전 bottom 값이 넓은 화면에 남지 않게 한다. */
+  @media screen and (min-width:1101px){
+    #weldTools > #bb-btn{bottom:10px!important}
+    #weldTools:has(.tr-btn) > #bb-btn{bottom:54px!important}
+  }
+  @media print{#weldTools{display:none}}
 </style>
 </head>
 <body>
@@ -250,6 +274,8 @@
       <div class="explain hidden" id="qExplain"></div>
     </div>
   </section>
+
+  <div id="weldTools" role="group" aria-label="계급과 수업 도구"></div>
 
   <div class="panel" style="padding:16px 20px">
     <div style="font-size:.84rem;color:var(--text-dim);margin-bottom:8px">🔗 같은 단원의 다른 도구</div>
@@ -1187,6 +1213,20 @@ renderLearn();
 <script src="https://hongyul67-cpu.github.io/links/backbar.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/chalk.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/lesson-nav.js" defer></script>
+<script>
+/* 공용 단추를 복제하지 않고 이동해 클릭·접근성 설정과 늦게 도착하는 평가 기준을 유지한다. */
+(function(){
+  const tools=document.getElementById("weldTools");
+  const buttons="#rk-badge,#fxSnd,#bb-btn,#ck-btn,#rb-btn,.tr-btn";
+  function place(node){
+    if(node.nodeType===1 && node.matches(buttons)) tools.appendChild(node);
+  }
+  Array.from(document.body.children).forEach(place);
+  new MutationObserver(records=>{
+    for(const record of records) record.addedNodes.forEach(place);
+  }).observe(document.body,{childList:true});
+})();
+</script>
 <script>
 window.addEventListener('load',function(){
   /* 학기표·목차에서 장 주소(bp-slide)나 학생 활동지 주소(bp-sheet)로 오면 슬라이드를 바로 연다(12-14) */
